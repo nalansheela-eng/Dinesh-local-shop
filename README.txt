@@ -10,8 +10,8 @@ https://www.instagram.com/dinezcreation/
 The live Instagram feed is not embedded; this static site links to the profile.
 
 BEFORE PUBLISHING
-1. Shop WhatsApp number is set to 919486745101.
-2. Replace the sample flex rate (₹45/sq. ft.) with the confirmed rate.
+1. Shop WhatsApp number is set to xxxxxxxxxx
+2. Replace the sample flex rate (₹15/sq. ft.) with the confirmed rate.
 3. Replace placeholder email and address in Contact.
 4. Upload the complete folder to a static web host.
 
