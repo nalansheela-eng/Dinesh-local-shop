@@ -239,12 +239,12 @@ body>header{position:sticky;top:0;z-index:5}
 <section class="soft" id="order"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Quick order enquiry</div><h2>Build your order</h2></div><p>Choose a service and quantity. Flex orders calculate an estimated amount by size. Other services can be quoted individually.</p></div>
 <div class="order-layout"><div class="panel"><h3>Order details</h3>
 <div class="field"><label for="service">SELECT SERVICE</label><select id="service" onchange="updateCalc()"><option value="flex">Flex Design (per sq. ft.)</option><option value="frame">Photo Frame</option><option value="gift">Customized Gift</option><option value="video">Video Editing</option><option value="invite">Invitation Design</option><option value="other">Other / Custom Request</option></select></div>
-<div id="flexFields"><div class="two"><div class="field"><label for="width">WIDTH (FEET)</label><input id="width" type="number" min="0.5" step="0.5" value="4" oninput="updateCalc()"></div><div class="field"><label for="height">HEIGHT (FEET)</label><input id="height" type="number" min="0.5" step="0.5" value="2" oninput="updateCalc()"></div></div><div class="field"><label for="rate">FLEX RATE (₹ / SQ. FT.)</label><input id="rate" type="number" value="15" readonly><div class="hint">Fixed rate: ₹15 per sq. ft.</div></div></div>
+<div id="flexFields"><div class="two"><div class="field"><label for="width">WIDTH (FEET)</label><input id="width" type="number" min="0.5" step="0.5" value="4" required oninput="updateCalc()"></div><div class="field"><label for="height">HEIGHT (FEET)</label><input id="height" type="number" min="0.5" step="0.5" value="2" required oninput="updateCalc()"></div></div><div class="field"><label for="rate">FLEX RATE (₹ / SQ. FT.)</label><input id="rate" type="number" value="15" readonly><div class="hint">Fixed rate: ₹15 per sq. ft.</div></div></div>
 <div id="frameFields" style="display:none"><div class="field"><label for="frameSize">FRAME SIZE</label><select id="frameSize" onchange="updateCalc()"><option value="400" data-size="10 x 8">10 x 8 — ₹400</option><option value="450" data-size="12 x 8">12 x 8 — ₹450</option><option value="500" data-size="10 x 12">10 x 12 — ₹500</option><option value="800" data-size="10 x 15">10 x 15 — ₹800</option><option value="900" data-size="12 x 15">12 x 15 — ₹900</option><option value="1000" data-size="12 x 18">12 x 18 — ₹1000</option><option value="1500" data-size="12 x 24">12 x 24 — ₹1500</option><option value="1650" data-size="16 x 20">16 x 20 — ₹1650</option><option value="2000" data-size="16 x 24">16 x 24 — ₹2000</option><option value="2300" data-size="18 x 24">18 x 24 — ₹2300</option><option value="2500" data-size="20 x 24">20 x 24 — ₹2500</option><option value="3300" data-size="20 x 30">20 x 30 — ₹3300</option><option value="4000" data-size="24 x 36">24 x 36 — ₹4000</option></select></div></div>
 <div class="field reference-prompt" role="note"><label>REFERENCE IMAGE</label><div class="hint">Have a reference image? Please attach it in the WhatsApp chat after sending your order enquiry.</div></div>
-<div class="field"><label for="qty">QUANTITY</label><input id="qty" type="number" min="1" value="1" oninput="updateCalc()"></div>
-<div class="field"><label for="name">YOUR NAME</label><input id="name" placeholder="Enter your name"></div>
-<div class="field"><label for="phone">YOUR PHONE NUMBER</label><input id="phone" type="tel" placeholder="Enter contact number"></div>
+<div class="field"><label for="qty">QUANTITY</label><input id="qty" type="number" min="1" step="1" value="1" required oninput="updateCalc()"></div>
+<div class="field"><label for="name">YOUR NAME</label><input id="name" type="text" required pattern="[^0-9]+" title="Name should contain letters only" placeholder="Enter your name"></div>
+<div class="field"><label for="phone">YOUR PHONE NUMBER</label><input id="phone" type="tel" inputmode="numeric" required maxlength="10" pattern="[6-9][0-9]{9}" title="Enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9" placeholder="Enter Indian mobile number"></div>
 <div class="field"><label for="notes">SIZE / DESIGN / OTHER DETAILS</label><textarea id="notes" rows="3" placeholder="Tell us your preferred size, design, delivery date or other details..."></textarea></div>
 <div class="total"><div class="total-line"><span>Calculated area</span><b id="area">8 sq. ft.</b></div><div class="total-line"><span>Estimated subtotal</span><b id="subtotal">₹120.00</b></div><div class="total-line"><span>Delivery / extra charges</span><span>To be confirmed</span></div><hr style="border:0;border-top:1px solid #ecd8bd"><div class="total-line"><b>Estimated total</b><strong id="total">₹120.00</strong></div></div>
 <button class="cta full" onclick="sendWhatsApp()">Send order enquiry on WhatsApp ↗</button>
@@ -291,8 +291,44 @@ function updateCalc(){
  document.getElementById("subtotal").textContent=(flex||frame)?money(subtotal):"To be quoted";
  document.getElementById("total").textContent=(flex||frame)?money(subtotal):"Request a quote";
 }
+const nameInput=document.getElementById("name");
+const phoneInput=document.getElementById("phone");
+nameInput.addEventListener("input",function(){
+  this.value=this.value.replace(/[0-9]/g,"");
+});
+phoneInput.addEventListener("input",function(){
+  this.value=this.value.replace(/[^0-9]/g,"").slice(0,10);
+});
 function sendWhatsApp(){
  const service=document.getElementById("service"),qty=document.getElementById("qty").value||"1",name=document.getElementById("name").value.trim(),phone=document.getElementById("phone").value.trim(),notes=document.getElementById("notes").value.trim();
+ if(!Number.isInteger(Number(qty)) || Number(qty)<1){
+  alert("Please enter a valid quantity of at least 1.");
+  document.getElementById("qty").focus();
+  return;
+ }
+ if(service.value==="flex"){
+  const width=document.getElementById("width"),height=document.getElementById("height");
+  if(!width.value || Number(width.value)<0.5){
+   alert("Please enter a valid width of at least 0.5 feet.");
+   width.focus();
+   return;
+  }
+  if(!height.value || Number(height.value)<0.5){
+   alert("Please enter a valid height of at least 0.5 feet.");
+   height.focus();
+   return;
+  }
+ }
+ if(!name || /\d/.test(name)){
+  alert("Please enter a valid name without numbers.");
+  nameInput.focus();
+  return;
+ }
+ if(!/^[6-9][0-9]{9}$/.test(phone)){
+  alert("Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9.");
+  phoneInput.focus();
+  return;
+ }
  if(WHATSAPP_NUMBER.includes("X")){alert("Please add your shop WhatsApp number in the website code first (WHATSAPP_NUMBER).");return;}
  const detailsLines=["Hello Romeo Creation! I would like to place an order.","Send to WhatsApp: +91 94867 45101","","ORDER DETAILS","Service: "+service.options[service.selectedIndex].text,"Quantity: "+qty];
  if(service.value==="flex"){detailsLines.push("Size: "+document.getElementById("width").value+" ft × "+document.getElementById("height").value+" ft","Area: "+document.getElementById("area").textContent,"Rate: ₹"+document.getElementById("rate").value+" per sq. ft.","Estimated total: "+document.getElementById("total").textContent);}
